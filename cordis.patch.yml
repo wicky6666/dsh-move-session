@@ -1,0 +1,5 @@
+# dsh-move-session bundle patch: one Host row serving the loopback JSON routes
+# the browser half calls from the session row menu.
+- insert:
+    - id: dsh-move-session
+      name: 'dsh-move-session'

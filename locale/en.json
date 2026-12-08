@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session mover",
+    "description": "Right-click a session in the sidebar to move it, with its log, into another folder and the workspace registered for it.",
+    "detail": "docs/DETAIL.md"
+  }
+}

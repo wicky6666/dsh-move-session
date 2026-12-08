@@ -1,0 +1,58 @@
+{
+  "name": "dsh-move-session",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Move a session and its history to another folder from the sidebar row menu, with its log, working directory and workspace membership relocated.",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wicky6666/dsh-move-session.git"
+  },
+  "homepage": "https://github.com/wicky6666/dsh-move-session#readme",
+  "bugs": {
+    "url": "https://github.com/wicky6666/dsh-move-session/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "session",
+    "workspace",
+    "move"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

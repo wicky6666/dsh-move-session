@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "会话移动",
+    "description": "在左侧会话栏右键会话，把它连同对话记录搬到你选择的目录，并挂到对应工作区。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,9 @@
+# Copy this file to data/plugins/wicky6666__dsh-move-session.yml in a PR to
+# https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
+url: https://github.com/wicky6666/dsh-move-session
+name: wicky6666/dsh-move-session
+category: session
+description:
+  en: Moves a session and its history to another folder from the sidebar row menu, relocating the log, its working directory and its workspace membership, with a backup before every rewrite.
+  zh: 从会话栏右键把会话连同对话记录搬到另一个目录：日志、工作目录与工作区归属一起迁移，改写前自动备份。
+icon: https://raw.githubusercontent.com/wicky6666/dsh-move-session/main/assets/icon-180.png
