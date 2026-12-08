@@ -1,5 +1,7 @@
 # dsh-move-session
 
+English | [中文](README.zh.md)
+
 [![npm](https://img.shields.io/npm/v/dsh-move-session)](https://www.npmjs.com/package/dsh-move-session)
 
 Move a DSH session — and its entire history — to another folder, straight from the sidebar.

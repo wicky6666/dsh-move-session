@@ -17,6 +17,7 @@
     "docs",
     "assets",
     "README.md",
+    "README.zh.md",
     "LICENSE"
   ],
   "dsh": {
