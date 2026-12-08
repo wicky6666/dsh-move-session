@@ -2,8 +2,6 @@
 
 English | [中文](README.zh.md)
 
-[![npm](https://img.shields.io/npm/v/dsh-move-session)](https://www.npmjs.com/package/dsh-move-session)
-
 Move a DSH session — and its entire history — to another folder, straight from the sidebar.
 
 Right-click a session row (or open its `…` menu) and choose **Move to another folder…**. Pick a folder, confirm, and the session is relocated: the log, the stored working directory, the projection cache and the workspace membership all follow. Nothing is rewritten before a full backup exists, and a failed move is rolled back.
@@ -14,19 +12,13 @@ Right-click a session row (or open its `…` menu) and choose **Move to another 
 
 ## Install
 
-From npm (recommended):
-
-```sh
-dsh plugin --profile web add dsh-move-session
-```
-
-From this repository:
-
 ```sh
 dsh plugin --profile web add github:wicky6666/dsh-move-session
 ```
 
-Then restart the DSH host that serves the Web UI. In the app you can also open **Plugins → Add plugin**, enter `dsh-move-session`, and install it there.
+Then restart the DSH host that serves the Web UI. In the app you can also open **Plugins → Add plugin**, paste `github:wicky6666/dsh-move-session`, and install it there.
+
+The package has no build step, install scripts, or native modules, so installing from this repository is the same as installing a published tarball. An npm release may follow; until then the GitHub source is the canonical install.
 
 ## Requirements
 

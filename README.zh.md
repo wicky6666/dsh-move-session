@@ -2,8 +2,6 @@
 
 [English](README.md) | 中文
 
-[![npm](https://img.shields.io/npm/v/dsh-move-session)](https://www.npmjs.com/package/dsh-move-session)
-
 在 DSH 左侧会话栏里右键一个会话，把它连同全部对话记录搬到另一个目录。
 
 右键会话行（或点行尾的 `…` 菜单），选 **移动到其他目录…**，挑一个文件夹并确认：日志、持久化的工作目录、投影缓存、工作区归属会一起迁移。**改写之前一定会先做完整备份**，中途失败会自动回滚。
@@ -14,19 +12,13 @@
 
 ## 安装
 
-从 npm 安装（推荐）：
-
-```sh
-dsh plugin --profile web add dsh-move-session
-```
-
-从本仓库安装：
-
 ```sh
 dsh plugin --profile web add github:wicky6666/dsh-move-session
 ```
 
-装完重启提供 Web UI 的那个 DSH 宿主。也可以在应用里打开 **插件 → 添加插件**，输入 `dsh-move-session` 安装。
+装完重启提供 Web UI 的那个 DSH 宿主。也可以在应用里打开 **插件 → 添加插件**，粘贴 `github:wicky6666/dsh-move-session` 安装。
+
+本包没有构建步骤、安装脚本或原生模块，从仓库源码安装与安装发布包等价；npm 版本可能后续补上，在那之前以 GitHub 仓库为准。
 
 ## 环境要求
 
