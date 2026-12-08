@@ -39,6 +39,7 @@ window.__ModuleLoader__.load({
       unavailable: '宿主暂不可用，请稍后重试。',
       generic: '移动失败，请重试。',
       fs: '文件系统操作失败（可能被其它进程占用），请重试。',
+      retry: '重试',
     }
     const en = {
       menu: 'Move to another folder…',
@@ -68,6 +69,7 @@ window.__ModuleLoader__.load({
       unavailable: 'The host is unavailable; try again shortly.',
       generic: 'The move failed; try again.',
       fs: 'A filesystem operation failed (a file may be busy). Try again.',
+      retry: 'Retry',
     }
 
     const CSS = `
@@ -94,7 +96,8 @@ window.__ModuleLoader__.load({
 .dsmsm-spin{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:dsmsm-spin .8s linear infinite;opacity:.7}
 @keyframes dsmsm-spin{to{transform:rotate(360deg)}}
 .dsmsm-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-tertiary,rgba(127,127,127,.9))}
-.dsmsm-error{padding:8px 10px;border-radius:var(--dsw-radius-sm,6px);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 12%,transparent);color:var(--dsw-alias-state-error-primary,#d9534f);font-size:12.5px;line-height:1.5;white-space:pre-wrap}
+.dsmsm-error{display:flex;align-items:flex-start;gap:8px;justify-content:space-between;padding:8px 10px;border-radius:var(--dsw-radius-sm,6px);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 12%,transparent);color:var(--dsw-alias-state-error-primary,#d9534f);font-size:12.5px;line-height:1.5;white-space:pre-wrap}
+.dsmsm-retry{flex:none;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 .dsmsm-toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:9999;padding:9px 16px;border-radius:999px;font-size:13px;color:#fff;background:rgba(28,30,34,.92);box-shadow:0 6px 22px rgba(0,0,0,.28);pointer-events:none}
 `
 
@@ -185,6 +188,7 @@ window.__ModuleLoader__.load({
       dialog.error = null
       publish()
       const seq = ++state.browseSeq
+      dialog.retryPath = target
       try {
         const body = target === null ? { sessionId: sessionId || dialog.sessionId } : { path: target }
         const data = await post('/dsh-move-session/browse', body)
@@ -312,7 +316,13 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dsmsm-path-text', title: dialog.path || '' }, dialog.path || '…')),
         h('div', { key: 'list', className: 'dsmsm-list', 'aria-busy': loading ? 'true' : 'false' }, listContent),
         isSame ? h('div', { key: 'same', className: 'dsmsm-note' }, t('sameHere')) : null,
-        dialog.error ? h('div', { key: 'error', className: 'dsmsm-error' }, dialog.error) : null)
+        dialog.error ? h('div', { key: 'error', className: 'dsmsm-error' },
+          h('span', null, dialog.error),
+          h('button', {
+            type: 'button',
+            className: 'dsmsm-retry',
+            onClick: () => { if (!busy) void browse(dialog.retryPath ?? null, dialog.sessionId) },
+          }, t('retry'))) : null)
 
       const footer = [
         h(primitives.Button, {

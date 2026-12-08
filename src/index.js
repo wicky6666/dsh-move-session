@@ -355,7 +355,23 @@ async function quiesce(ctx, sessionId) {
     const entry = store && typeof store.get === 'function' ? store.get(sessionId) : undefined
     if (entry && typeof entry.detach === 'function') entry.detach()
   } catch { /* best effort */ }
-  await new Promise((resolve) => setTimeout(resolve, 250))
+  // The writer releases its file handle through the persistence retirement;
+  // wait for that instead of guessing a fixed delay. Capped so a slow backend
+  // cannot stall the request forever.
+  const fallback = () => new Promise((resolve) => setTimeout(resolve, 250))
+  try {
+    const persistence = ctx.get('sessionPersistence')
+    const retirement = persistence && persistence.retirements && typeof persistence.retirements.get === 'function'
+      ? persistence.retirements.get(sessionId)
+      : undefined
+    if (retirement && typeof retirement.then === 'function') {
+      await Promise.race([retirement.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 2000))])
+    } else {
+      await fallback()
+    }
+  } catch {
+    await fallback()
+  }
   return true
 }
 

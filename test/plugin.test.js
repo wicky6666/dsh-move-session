@@ -112,3 +112,18 @@ test('isInsidePath keeps sibling prefixes apart', () => {
   assert.equal(isInsidePath('/a/b', '/a'), false)
   assert.equal(isInsidePath('/a/b', '/a/b/..'), false)
 })
+
+test('patchHeaderCwd also rewrites a plain (uncompressed) log', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-move-session-'))
+  try {
+    const file = path.join(dir, 'session.v4.jsonl')
+    fs.writeFileSync(file, [header('/tmp/old'), userMessage].map((r) => JSON.stringify(r)).join('\n') + '\n')
+    const result = patchHeaderCwd(file, '/tmp/old', '/tmp/new')
+    assert.equal(result.records, 2)
+    const records = fs.readFileSync(file, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+    assert.equal(records[0].cwd, '/tmp/new')
+    assert.deepEqual(records[1], userMessage)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
