@@ -27,6 +27,11 @@ function httpError(status, code, message) {
   return error
 }
 
+export function isInsidePath(parent, child) {
+  const rel = path.relative(parent, child)
+  return rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel))
+}
+
 function dshHome() {
   const configured = process.env.DSH_HOME
   if (typeof configured === 'string' && configured.trim() !== '') return configured
@@ -430,6 +435,9 @@ async function moveSession(ctx, sessionId, targetRaw) {
   }
   const oldCanonical = await canonicalOrSelf(oldCwd)
   if (oldCanonical === target) throw httpError(409, 'same', "the target is the session's current directory")
+  if (isInsidePath(dshHome(), target)) {
+    throw httpError(400, 'inside-data', 'the target folder is inside the DSH data directory')
+  }
 
   const registry = ctx.get('workspaceRegistry')
   const previousWorkspace = registry
@@ -500,7 +508,10 @@ async function listDirectory(ctx, body) {
     start = await canonicalDirectory(body.path)
   } else if (typeof body.sessionId === 'string' && SESSION_ID_RE.test(body.sessionId)) {
     const { header } = await findStoredSession(ctx, body.sessionId)
-    start = header.cwd ? await canonicalDirectory(header.cwd) : dshHome()
+    if (typeof header.cwd !== 'string' || header.cwd === '') {
+      throw httpError(409, 'no-cwd', 'the session has no stored working directory')
+    }
+    start = await canonicalDirectory(header.cwd)
   } else {
     start = dshHome()
   }
@@ -548,8 +559,9 @@ async function handleMove(ctx, req, res) {
     const result = await withSessionLock(body.sessionId, () => moveSession(ctx, body.sessionId, body.targetDir))
     sendJson(res, 200, { ok: true, ...result })
   } catch (error) {
-    const fsCode = error && typeof error.code === 'string' && /^(ENOENT|EACCES|EPERM|ENOSPC|EEXIST|EXDEV|EISDIR|ENOTDIR)$/.test(error.code)
-    const status = error && error.status ? error.status : (fsCode ? 409 : 500)
+    const fsStatus = { ENOENT: 409, EEXIST: 409, EACCES: 403, EPERM: 403, ENOSPC: 507, EXDEV: 500, EISDIR: 500, ENOTDIR: 500 }
+    const fsCode = error && typeof error.code === 'string' && Object.hasOwn(fsStatus, error.code)
+    const status = error && error.status ? error.status : (fsCode ? fsStatus[error.code] : 500)
     sendJson(res, status, {
       ok: false,
       code: (error && error.code) || 'internal',

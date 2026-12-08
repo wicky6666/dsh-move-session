@@ -325,7 +325,7 @@ window.__ModuleLoader__.load({
         h(primitives.Button, {
           key: 'move',
           variant: 'primary',
-          disabled: busy || loading || dialog.path === null || isSame,
+          disabled: busy || loading || dialog.phase === 'error' || dialog.path === null || isSame,
           onClick: () => { void commitMove() },
           children: busy ? t('moving') : t('choose'),
         }),

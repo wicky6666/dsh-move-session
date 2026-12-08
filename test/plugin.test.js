@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { projectKey, patchHeaderCwd } from '../src/index.js'
+import { projectKey, patchHeaderCwd, isInsidePath } from '../src/index.js'
 
 const header = (cwd) => ({
   type: 'session', version: 4, id: 'session-test-1', createdAt: 1,
@@ -103,4 +103,12 @@ test('patchHeaderCwd refuses a first frame that is not the header alone', () => 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('isInsidePath keeps sibling prefixes apart', () => {
+  assert.equal(isInsidePath('/a/b', '/a/b/c'), true)
+  assert.equal(isInsidePath('/a/b', '/a/b'), true)
+  assert.equal(isInsidePath('/a/b', '/a/bc'), false)
+  assert.equal(isInsidePath('/a/b', '/a'), false)
+  assert.equal(isInsidePath('/a/b', '/a/b/..'), false)
 })
