@@ -189,7 +189,14 @@ function scanFrames(buffer) {
   return frames
 }
 
+function requireZstd() {
+  if (typeof zlib.zstdCompressSync !== 'function' || typeof zlib.zstdDecompressSync !== 'function') {
+    throw httpError(500, 'unsupported', 'this Node.js build has no zstd support (Node 22.15+ or 23.8+ is required)')
+  }
+}
+
 function decodeRecords(file) {
+  requireZstd()
   const buffer = fs.readFileSync(file)
   if (!file.endsWith('.zstd')) {
     return buffer.toString('utf8').split('\n').filter((line) => line.length > 0)
@@ -215,7 +222,7 @@ function writeFileAtomic(file, buffer) {
   }
 }
 
-function patchHeaderCwd(file, expectedCwd, nextCwd) {
+export function patchHeaderCwd(file, expectedCwd, nextCwd) {
   const buffer = fs.readFileSync(file)
   const records = decodeRecords(file)
   if (records.length === 0) throw httpError(500, 'corrupt', 'empty session log')
@@ -429,8 +436,6 @@ async function moveSession(ctx, sessionId, targetRaw) {
     ? registry.list().find((workspace) => Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(sessionId))
     : undefined
 
-  const attached = await quiesce(ctx, sessionId)
-
   const logDir = path.dirname(logPath)
   const projectRoot = path.dirname(path.dirname(logDir))
   const targetProject = path.join(projectRoot, projectKey(target))
@@ -440,11 +445,15 @@ async function moveSession(ctx, sessionId, targetRaw) {
     throw httpError(409, 'conflict', `target session directory already exists: ${targetDir}`)
   }
 
-  const backup = backupSessionDir(logDir)
+  // Only a move that can actually run detaches the live session.
+  const attached = await quiesce(ctx, sessionId)
+
   const movedLog = path.join(targetDir, path.basename(logPath))
 
   let moved = false
+  let backup
   try {
+    backup = backupSessionDir(logDir)
     if (!sameDirectory) {
       fs.mkdirSync(targetProject, { recursive: true })
       await moveDirectory(logDir, targetDir)
@@ -476,6 +485,7 @@ async function moveSession(ctx, sessionId, targetRaw) {
         await moveDirectory(targetDir, logDir)
         try { if (fs.readdirSync(targetProject).length === 0) fs.rmdirSync(targetProject) } catch { /* leave it */ }
       }
+      try { await updateProjectionCache(ctx, sessionId, oldCwd) } catch { /* keep original error */ }
       if (registry && previousWorkspace) {
         try { await previousWorkspace.attachSession(sessionId) } catch { /* report original error */ }
       }

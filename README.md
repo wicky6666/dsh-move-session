@@ -25,6 +25,7 @@ The package has no build step, install scripts, or native modules, so installing
 - DSH `>=0.2.2-rc.5 <0.3.0` (declared through `engines.dsh`).
 - A Web or Desktop profile with the workspace sidebar (the client half adds the row action).
 - Sessions must be stored by the shipped JSONL persistence backend — the log rewrite understands its zstd/plain generations.
+- A Node.js build with zstd support (Node 22.15+ or 23.8+); DSH's own session store needs it too.
 
 ## Usage
 
@@ -56,6 +57,20 @@ The session stays a single session: same id, same history, same title.
 - **Loopback-only routes.** The Host routes reject non-loopback peers, unexpected `Host` headers, and cross-origin requests; the browser half only calls same-origin URLs.
 
 Nothing is deleted except the empty old project folder and the (already backed-up) source directory after it has been reproduced at the target. The backup is never removed automatically.
+
+## Security notes
+
+The two Host routes bind loopback and reject non-loopback peers, unexpected `Host` headers and cross-origin requests, but they carry no further authentication: **any local process can call them**, exactly like the other local plugin routes. Keep that in mind on a shared machine.
+
+The plugin makes no network requests, sends no telemetry, and writes only under `~/.dsh` (the session store and its own backup directory).
+
+## Tests
+
+```sh
+npm test
+```
+
+Runs `node:test` cases for the readable project key (including the intended lossy collision), the header-only frame rewrite, and the refusals for a moved header and a malformed first frame. CI (`.github/workflows/test.yml`) runs the same tests plus `node --check` on both halves for every push and pull request.
 
 ## Limits
 

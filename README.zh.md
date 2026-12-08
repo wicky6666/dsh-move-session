@@ -25,6 +25,7 @@ dsh plugin --profile web add github:wicky6666/dsh-move-session
 - DSH `>=0.2.2-rc.5 <0.3.0`（通过 `engines.dsh` 声明）。
 - 带工作区侧栏的 Web 或 Desktop profile（菜单项由客户端插件注册）。
 - 会话由 DSH 自带的 JSONL 持久化后端存放——日志改写按它的 zstd/明文两代格式实现。
+- 带 zstd 支持的 Node.js（Node 22.15+ 或 23.8+）；DSH 自己的会话存储也需要它。
 
 ## 用法
 
@@ -56,6 +57,20 @@ dsh plugin --profile web add github:wicky6666/dsh-move-session
 - **只绑 loopback**：Host 路由拒绝非本机来源、异常 `Host`、跨源请求；浏览器侧只调用同源地址。
 
 除了「变空的旧项目目录」和「已经备份过的源目录」，不会删除任何东西；备份也不会自动清理。
+
+## 安全说明
+
+两个 Host 路由只绑 loopback，并校验 `Host` 与 `Origin`，但**没有进一步认证：本机任意进程都能调用**，和 DSH 其它本地插件路由一样。多人共用的机器上请留意。
+
+插件不发起任何网络请求、不上报遥测，只写 `~/.dsh` 下的内容（会话存储与自己的备份目录）。
+
+## 测试
+
+```sh
+npm test
+```
+
+用 `node:test` 覆盖：可读项目键（含"有损碰撞"这一预期行为）、头部单帧改写、头部被改动与首帧格式异常时的拒绝。CI（`.github/workflows/test.yml`）在每次 push / PR 时跑同样的测试，外加对两半代码的 `node --check`。
 
 ## 限制
 

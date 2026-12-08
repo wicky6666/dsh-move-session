@@ -33,7 +33,7 @@
     }
   },
   "engines": {
-    "node": ">=22",
+    "node": ">=22.15",
     "dsh": ">=0.2.2-rc.5 <0.3.0"
   },
   "license": "MIT",
@@ -55,5 +55,8 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }
