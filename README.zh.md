@@ -16,6 +16,12 @@
 dsh plugin --profile web add github:wicky6666/dsh-move-session
 ```
 
+也可以直接装 Release 里的预构建包（同一份产物，不需要 git 解析）：
+
+```sh
+dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.0/dsh-move-session-0.1.0.tgz
+```
+
 装完重启提供 Web UI 的那个 DSH 宿主。也可以在应用里打开 **插件 → 添加插件**，粘贴 `github:wicky6666/dsh-move-session` 安装。
 
 本包没有构建步骤、安装脚本或原生模块，从仓库源码安装与安装发布包等价；npm 版本可能后续补上，在那之前以 GitHub 仓库为准。
