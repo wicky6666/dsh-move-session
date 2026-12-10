@@ -96,6 +96,22 @@ function isLocalHostHeader(host) {
   return name === '127.0.0.1' || name === 'localhost' || name === '[::1]' || name === '::1'
 }
 
+/**
+ * Ask the composition's connection service for its rejection first: its
+ * Host/Origin fence and browser authentication (the DSH login cookie) gate the
+ * request before anything else runs. Compositions without that service fall
+ * back to the local fence below.
+ */
+function admitRequest(ctx, req, res) {
+  const connection = typeof ctx.get === 'function' ? ctx.get('connection') : undefined
+  if (!connection || typeof connection.requestRejection !== 'function') return true
+  const rejection = connection.requestRejection(req)
+  if (rejection === undefined) return true
+  res.statusCode = rejection
+  res.end()
+  return false
+}
+
 function guard(req, res) {
   if (!isLoopbackAddress(req.socket && req.socket.remoteAddress)) {
     sendJson(res, 403, { ok: false, code: 'forbidden', error: 'loopback only' })
@@ -544,6 +560,7 @@ async function listDirectory(ctx, body) {
 }
 
 async function handleBrowse(ctx, req, res) {
+  if (!admitRequest(ctx, req, res)) return
   if (!guard(req, res)) return
   if (req.method !== 'POST') return sendJson(res, 405, { ok: false, code: 'method', error: 'POST only' })
   let body
@@ -562,6 +579,7 @@ async function handleBrowse(ctx, req, res) {
 }
 
 async function handleMove(ctx, req, res) {
+  if (!admitRequest(ctx, req, res)) return
   if (!guard(req, res)) return
   if (req.method !== 'POST') return sendJson(res, 405, { ok: false, code: 'method', error: 'POST only' })
   let body

@@ -19,7 +19,7 @@ dsh plugin --profile web add github:wicky6666/dsh-move-session
 Or install the prebuilt tarball from the latest release (same bits, no git resolution):
 
 ```sh
-dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.0/dsh-move-session-0.1.0.tgz
+dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.1/dsh-move-session-0.1.1.tgz
 ```
 
 Then restart the DSH host that serves the Web UI. In the app you can also open **Plugins → Add plugin**, paste `github:wicky6666/dsh-move-session`, and install it there.
@@ -66,7 +66,7 @@ Nothing is deleted except the empty old project folder and the (already backed-u
 
 ## Security notes
 
-The two Host routes bind loopback and reject non-loopback peers, unexpected `Host` headers and cross-origin requests, but they carry no further authentication: **any local process can call them**, exactly like the other local plugin routes. Keep that in mind on a shared machine.
+Both Host routes ask the composition's `connection` service for admission first: the DSH Host/Origin fence and the browser login cookie gate every request, and an unauthenticated caller gets `401`. On top of that they bind loopback and reject an unexpected `Host` header or a cross-origin `Origin`. A composition without that service falls back to the loopback fence alone.
 
 The plugin makes no network requests, sends no telemetry, and writes only under `~/.dsh` (the session store and its own backup directory).
 

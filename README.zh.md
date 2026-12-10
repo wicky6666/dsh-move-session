@@ -19,7 +19,7 @@ dsh plugin --profile web add github:wicky6666/dsh-move-session
 也可以直接装 Release 里的预构建包（同一份产物，不需要 git 解析）：
 
 ```sh
-dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.0/dsh-move-session-0.1.0.tgz
+dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.1/dsh-move-session-0.1.1.tgz
 ```
 
 装完重启提供 Web UI 的那个 DSH 宿主。也可以在应用里打开 **插件 → 添加插件**，粘贴 `github:wicky6666/dsh-move-session` 安装。
@@ -66,7 +66,7 @@ dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/relea
 
 ## 安全说明
 
-两个 Host 路由只绑 loopback，并校验 `Host` 与 `Origin`，但**没有进一步认证：本机任意进程都能调用**，和 DSH 其它本地插件路由一样。多人共用的机器上请留意。
+两个 Host 路由会先向宿主的 `connection` 服务申请准入：DSH 的 Host/Origin 围栏与浏览器登录 Cookie 会先拦住每个请求，未认证调用得到 `401`；在此之上路由仍只绑 loopback，并拒绝异常 `Host` 与跨源 `Origin`。没有该服务的组合回落到仅 loopback 的围栏。
 
 插件不发起任何网络请求、不上报遥测，只写 `~/.dsh` 下的内容（会话存储与自己的备份目录）。
 
