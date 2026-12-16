@@ -27,7 +27,7 @@ dsh plugin --profile web add github:wicky6666/dsh-move-session
 Or from the prebuilt tarball attached to a release:
 
 ```sh
-dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.2/dsh-move-session-0.1.2.tgz
+dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.3/dsh-move-session-0.1.3.tgz
 ```
 
 Then restart the DSH host that serves the Web UI. In the app you can also open **Plugins → Add plugin**, enter `dsh-move-session` (or `github:wicky6666/dsh-move-session`), and install it there.

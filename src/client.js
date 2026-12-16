@@ -14,7 +14,8 @@ window.__ModuleLoader__.load({
     const zh = {
       menu: '移动到其他目录…',
       title: '移动会话',
-      subtitle: (name) => (name ? `把「${name}」连同对话记录搬到你选择的文件夹。` : '把这个会话连同对话记录搬到你选择的文件夹。'),
+      subtitle: '把「{name}」连同对话记录搬到你选择的文件夹。',
+      subtitleNoName: '把这个会话连同对话记录搬到你选择的文件夹。',
       target: '目标文件夹',
       up: '上一级',
       choose: '移动到此目录',
@@ -24,7 +25,7 @@ window.__ModuleLoader__.load({
       empty: '这个文件夹下没有子目录',
       emptyHint: '可以直接移动到这里',
       sameHere: '目标就是当前目录，选一个别的文件夹',
-      moved: (title) => `已移动到「${title}」`,
+      moved: '已移动到「{title}」',
       failed: '移动失败：',
       running: '该会话正在运行，请先停止后再移动。',
       same: '目标目录就是会话当前目录。',
@@ -44,7 +45,8 @@ window.__ModuleLoader__.load({
     const en = {
       menu: 'Move to another folder…',
       title: 'Move session',
-      subtitle: (name) => (name ? `Move “${name}” and its history into the folder you pick.` : 'Move this session and its history into the folder you pick.'),
+      subtitle: 'Move “{name}” and its history into the folder you pick.',
+      subtitleNoName: 'Move this session and its history into the folder you pick.',
       target: 'Target folder',
       up: 'Up',
       choose: 'Move here',
@@ -54,7 +56,7 @@ window.__ModuleLoader__.load({
       empty: 'This folder has no subfolders',
       emptyHint: 'You can move it here',
       sameHere: 'That is already the current folder — pick another one',
-      moved: (title) => `Moved to “${title}”`,
+      moved: 'Moved to “{title}”',
       failed: 'Move failed: ',
       running: 'This session is running; stop it before moving.',
       same: 'That is already the session’s folder.',
@@ -114,18 +116,26 @@ window.__ModuleLoader__.load({
       }, [])
     }
 
+    function interpolate(template, params) {
+      if (!params) return template
+      return template.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match))
+    }
+
+    // The locale service's t(key, params) resolves a plain string template and
+    // fills {name} placeholders. Passing params through keeps the active
+    // language chosen by DSH (zh, en, ...) for every string, including the ones
+    // that carry a session title or a workspace name.
     function translator(injected) {
-      return (key, ...args) => {
-        const builtin = zh[key]
+      return (key, params) => {
         if (typeof injected === 'function') {
           try {
-            const value = injected(key)
-            if (typeof value === 'string' && value !== key) {
-              return typeof builtin === 'function' ? builtin(...args) : value
-            }
-          } catch { /* fall through */ }
+            const value = params === undefined ? injected(key) : injected(key, params)
+            if (typeof value === 'string' && value !== key) return value
+          } catch { /* fall through to the built-in Chinese copy */ }
         }
-        return typeof builtin === 'function' ? builtin(...args) : (builtin === undefined ? String(key) : builtin)
+        const template = zh[key]
+        if (typeof template !== 'string') return String(key)
+        return interpolate(template, params)
       }
     }
 
@@ -223,7 +233,7 @@ window.__ModuleLoader__.load({
         const data = await post('/dsh-move-session/move', { sessionId: dialog.sessionId, targetDir: dialog.path })
         if (state.dialog !== dialog) return
         state.dialog = null
-        showToast(t('moved', data.workspace && data.workspace.title ? data.workspace.title : dialog.path), false)
+        showToast(t('moved', { title: data.workspace && data.workspace.title ? data.workspace.title : dialog.path }), false)
         // Let the Host's workspace membership events land first, then reload the
         // session list so the row also carries its new summary. Refreshing
         // synchronously here can apply a list computed before the attach and
@@ -346,7 +356,7 @@ window.__ModuleLoader__.load({
         onClose: () => { if (!busy) { state.dialog = null; publish() } },
         closeLabel: t('cancel'),
         title: t('title'),
-        description: t('subtitle', dialog.title),
+        description: dialog.title ? t('subtitle', { name: dialog.title }) : t('subtitleNoName'),
         className: 'dsmsm-modal',
         footer,
         children: body,
@@ -381,13 +391,31 @@ window.__ModuleLoader__.load({
       inject: ['slots'],
       apply(ctx) {
         state.ctx = ctx
-        const locale = ctx.get('locale')
-        const registerDictionary = () => {
-          try { locale.register(NS, { zh, en }) } catch { /* already registered */ }
-        }
-        if (locale && typeof locale.register === 'function') {
+        // `locale` is an optional service: it may arrive through `ctx.get` or only
+        // through `ctx.inject` after mount. Either way the dictionaries must be
+        // registered, otherwise the host's injected `t` returns raw keys and
+        // English sessions would see the Chinese fallback.
+        let localeSubscribed = false
+        const adoptLocale = (svc) => {
+          if (!svc) return
+          if (!localeSubscribed && typeof svc.subscribe === 'function') {
+            localeSubscribed = true
+            try {
+              const off = svc.subscribe(() => publish())
+              if (typeof ctx.effect === 'function' && typeof off === 'function') ctx.effect(() => off, `${NS}: language changes`)
+            } catch { /* a host without subscribe still renders on its own */ }
+          }
+          if (typeof svc.register !== 'function') return
+          const registerDictionary = () => {
+            try { svc.register(NS, { zh, en }) } catch { /* already registered */ }
+          }
           if (typeof ctx.effect === 'function') ctx.effect(registerDictionary, `${NS}: dictionaries`)
           else registerDictionary()
+        }
+        const locale = ctx.get('locale')
+        if (locale) adoptLocale(locale)
+        else {
+          try { ctx.inject(['locale'], (sub) => adoptLocale(sub.locale)) } catch { /* optional */ }
         }
 
         ctx.slots.inject('sidebar.workspaces.session.menu.item', () => ctx.slots.register(

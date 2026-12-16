@@ -1,6 +1,6 @@
 {
   "name": "dsh-move-session",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "description": "Move a session and its history to another folder from the sidebar row menu, with its log, working directory and workspace membership relocated.",
   "exports": {
