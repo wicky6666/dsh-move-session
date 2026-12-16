@@ -12,19 +12,27 @@ Right-click a session row (or open its `…` menu) and choose **Move to another 
 
 ## Install
 
+From npm:
+
+```sh
+dsh plugin --profile web add dsh-move-session
+```
+
+From this repository:
+
 ```sh
 dsh plugin --profile web add github:wicky6666/dsh-move-session
 ```
 
-Or install the prebuilt tarball from the latest release (same bits, no git resolution):
+Or from the prebuilt tarball attached to a release:
 
 ```sh
 dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.1/dsh-move-session-0.1.1.tgz
 ```
 
-Then restart the DSH host that serves the Web UI. In the app you can also open **Plugins → Add plugin**, paste `github:wicky6666/dsh-move-session`, and install it there.
+Then restart the DSH host that serves the Web UI. In the app you can also open **Plugins → Add plugin**, enter `dsh-move-session` (or `github:wicky6666/dsh-move-session`), and install it there.
 
-The package has no build step, install scripts, or native modules, so installing from this repository is the same as installing a published tarball. An npm release may follow; until then the GitHub source is the canonical install.
+The package has no build step, install scripts, or native modules; the npm tarball and the repository contain the same files.
 
 ## Requirements
 
