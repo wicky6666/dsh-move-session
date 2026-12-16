@@ -27,7 +27,7 @@ dsh plugin --profile web add github:wicky6666/dsh-move-session
 或安装挂在 Release 上的预构建包：
 
 ```sh
-dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.1/dsh-move-session-0.1.1.tgz
+dsh plugin --profile web add https://github.com/wicky6666/dsh-move-session/releases/download/v0.1.2/dsh-move-session-0.1.2.tgz
 ```
 
 装完重启提供 Web UI 的那个 DSH 宿主。也可以在应用里打开 **插件 → 添加插件**，输入 `dsh-move-session`（或 `github:wicky6666/dsh-move-session`）安装。
